@@ -1,4 +1,1 @@
 cedarpy
-pytest
-strands-agents
-boto3

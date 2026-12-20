@@ -4,7 +4,7 @@ from datetime import datetime
 
 from src.escalation.service import IST, apply_approval
 from src.lib import store
-from src.lib.http import parse_body, response
+from src.lib.http import parse_body, plain, response
 
 
 def handler(event, _ctx):
@@ -13,6 +13,7 @@ def handler(event, _ctx):
     item = table.get_item(Key={"escalation_id": body.get("escalation_id", "")}).get("Item")
     if not item:
         return response(404, {"error": "escalation not found"})
+    item = plain(item)
 
     updated = apply_approval(
         item,
