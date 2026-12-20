@@ -48,13 +48,14 @@ def build_record(elder: dict, missed: int, cold_wave_active: bool,
 
 def apply_approval(record: dict, approve_emergency: bool, now: datetime,
                    mode: str = "dry_run") -> dict:
-    """Coordinator approves. Allowed steps are delivered (dry run by default).
-    Emergency is re-checked by Cedar with coordinator_approved=True."""
-    if record["status"] == "APPROVED":
-        return record  # idempotent: never deliver twice
+    """Coordinator approves. Each step is delivered at most once.
+    A later approval with approve_emergency=True can unlock only the emergency step."""
     rec = copy.deepcopy(record)
+    sent = {d["role"] for d in rec["delivery_log"]}
 
     for step in rec["steps"]:
+        if step["role"] in sent:
+            continue  # already delivered, never send twice
         if not step["allowed"] and step["role"] == "emergency" and approve_emergency:
             ctx = {**rec["context"], "coordinator_approved": True}
             d = authorize(step["action"], step["contact"], ctx)

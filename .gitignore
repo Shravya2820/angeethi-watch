@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .aws-sam/
 backend/policies/
+
+body.json
+body2.json
+out.json

@@ -36,7 +36,14 @@ def test_coordinator_approval_unlocks_emergency_via_cedar():
     assert "allow-emergency-after-approval" in rec["steps"][2]["policy_ids"]
 
 
-def test_approval_is_idempotent():
+def test_second_approval_adds_only_emergency():
     once = apply_approval(make(), approve_emergency=False, now=NOW)
     twice = apply_approval(once, approve_emergency=True, now=NOW)
-    assert twice == once  # a second approval must not send anything new
+    assert [d["role"] for d in twice["delivery_log"]] == ["neighbour", "coordinator", "emergency"]
+    assert "allow-emergency-after-approval" in twice["steps"][2]["policy_ids"]
+
+
+def test_repeat_approval_sends_nothing_new():
+    once = apply_approval(make(), approve_emergency=False, now=NOW)
+    again = apply_approval(once, approve_emergency=False, now=NOW)
+    assert len(again["delivery_log"]) == len(once["delivery_log"])
