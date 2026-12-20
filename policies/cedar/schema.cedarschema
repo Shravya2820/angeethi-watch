@@ -1,0 +1,20 @@
+entity Agent;
+
+// A person the welfare agent might contact about an elder.
+entity Contact = {
+  role: String,       // "neighbour" | "coordinator" | "emergency"
+  consented: Bool     // elder gave consent for this contact to be reached
+};
+
+type RequestContext = {
+  cold_wave_active: Bool,
+  missed_checkins: Long,
+  quiet_hours: Bool,
+  coordinator_approved: Bool
+};
+
+action notify_contact, call_emergency appliesTo {
+  principal: [Agent],
+  resource: [Contact],
+  context: RequestContext
+};
