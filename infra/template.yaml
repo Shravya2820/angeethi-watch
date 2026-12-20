@@ -1,0 +1,104 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Angeethi Watch - consent-scoped cold-wave welfare checks
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    Timeout: 30
+    MemorySize: 512
+    Environment:
+      Variables:
+        ELDERS_TABLE: !Ref EldersTable
+        ESCALATIONS_TABLE: !Ref EscalationsTable
+        POLICY_DIR: /var/task/policies
+        AGENT_MODE: stub
+        DELIVERY_MODE: dry_run
+
+Resources:
+  EldersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: elder_id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: elder_id, KeyType: HASH }
+
+  EscalationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: escalation_id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: escalation_id, KeyType: HASH }
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+
+  EscalateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src.handlers.escalate.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EldersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref EscalationsTable }
+      Events:
+        DailyCheck:
+          Type: Schedule
+          Properties:
+            Schedule: cron(30 3 * * ? *)
+            State: DISABLED
+            Input: '{"cold_wave_active": true}'
+
+  ApproveFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src.handlers.approve.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EscalationsTable }
+      Events:
+        Approve:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /approve, Method: POST }
+
+  CheckinFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src.handlers.checkin.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EldersTable }
+      Events:
+        Checkin:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /checkin, Method: POST }
+
+  ListFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src.handlers.escalations.handler
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref EscalationsTable }
+      Events:
+        List:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /escalations, Method: GET }
+
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
+  EldersTableName:
+    Value: !Ref EldersTable
+  EscalationsTableName:
+    Value: !Ref EscalationsTable
