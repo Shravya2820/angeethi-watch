@@ -3,8 +3,6 @@
 **A consent-scoped cold-wave welfare check for elderly people who live alone.**
 Built for WeMakeDevs × AWS Winter Hacks (Bharat Builds Tour).
 
-> Demo video: add the YouTube link here
-
 ## The problem
 
 Every winter in North India, older people living alone face hypothermia and carbon-monoxide poisoning from coal and *angithi* heating. Ramesh-ji, 74, lives alone in a UP village with a feature phone. Sensor-based monitoring needs hardware he doesn't have, and naive alert systems either spam contacts or miss the person.
@@ -40,6 +38,10 @@ flowchart LR
     UI[Next.js dashboard] --> APIGW
 ```
 
+### Architecture in words
+
+EventBridge, or a manual event, triggers the escalate Lambda. The welfare agent proposes a plan of escalation steps with Hindi message drafts. Cedar, through the cedarpy library, returns ALLOW or DENY with policy IDs for every step. The results are stored in DynamoDB in the Elders and Escalations tables, and each decision is logged to CloudWatch Logs as a cedar_decision line. The coordinator dashboard calls API Gateway for approve, check-in and escalations, and each of those calls runs a Lambda function that reads or writes DynamoDB.
+
 ## Cedar policies
 
 All policies live in `policies/cedar/policies.cedar`. `forbid` always overrides `permit`.
@@ -65,7 +67,7 @@ All policies live in `policies/cedar/policies.cedar`. `forbid` always overrides 
 | Delivery | **Dry run only**: allowed messages go to a delivery log, nothing is sent |
 | Cold-wave trigger | **Simulated** with a flag in the event, no live weather feed |
 | Strands Agents + Amazon Bedrock | Integrated behind `AGENT_MODE=bedrock` with a deterministic fallback, **not verified against live Bedrock**; default is the stub plan |
-| Coordinator dashboard and elder check-in page | Next.js app scaffolded, UI in progress |
+| Coordinator dashboard and elder check-in page | Next.js and Tailwind frontend scaffolded. The demo is driven through the API and the CloudWatch logs. |
 | API authentication | None yet |
 
 ## Tech stack

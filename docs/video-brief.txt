@@ -1,0 +1,38 @@
+﻿ANGEETHI WATCH - VIDEO BRIEF (facts the video must stay within)
+
+PROJECT
+Angeethi Watch is a consent-scoped cold-wave welfare check for elderly people who live alone.
+Persona: Ramesh-ji, 74, lives alone in a village in Uttar Pradesh with a feature phone.
+Risk: hypothermia and carbon monoxide from coal and angithi heating during cold waves.
+Users: ward volunteers and Anganwadi workers (coordinators), and the elders they look after.
+Named contacts in the demo: neighbour Anil, coordinator Meena, emergency services.
+
+THE THREE BEATS
+1. The agent proposes: after a missed check-in during a cold wave, an agent proposes an escalation ladder (neighbour, then coordinator, then emergency) with short Hindi message drafts. It never sends anything.
+2. Cedar decides: every step is checked by Cedar policies, AWS's open-source policy language. Forbid rules always override permit rules.
+3. A human approves: the coordinator reviews and approves. Only allowed steps are delivered, and every decision is logged.
+
+CEDAR POLICIES (exact names)
+allow-neighbour-nudge, allow-coordinator-escalation, allow-emergency-after-approval, forbid-no-consent, forbid-quiet-hours, forbid-emergency-without-approval.
+Key point: a prompt cannot prove the agent will never call emergency services without approval. A Cedar forbid rule can, and automated tests demonstrate it.
+
+AWS USED
+Open source: Cedar via cedarpy, AWS SAM CLI.
+Services in the SAM template: Lambda, API Gateway HTTP API, DynamoDB, EventBridge, CloudWatch Logs.
+
+LIMITS (say these honestly, do not hide them)
+- Delivery is a dry run. Allowed messages are written to a delivery log. Nothing is sent to real phones.
+- The cold-wave trigger is a flag in the event, not a live weather feed.
+- The Hindi message drafts come from a fixed stub plan.
+- A Strands Agents and Amazon Bedrock integration exists behind a feature flag but was not verified against live Bedrock. Do NOT present Strands or Bedrock as working.
+- Do NOT say the system is deployed or in production.
+- Do not invent metrics, costs, latencies or user numbers.
+
+LEARNINGS
+- cedarpy reports policies as policy0, policy1 and so on, so they were mapped back to readable @id names, with a startup check that every policy has an @id.
+- Cedar gives no human-readable reason for a decision, so a separate message table explains each DENY.
+- SMS to Indian numbers needs DLT sender registration, so delivery is a dry run.
+- Table-driven tests prove the ALLOW and DENY outcomes instead of hoping a prompt holds.
+
+NEXT STEPS
+Real delivery through email or a chat bot, live weather alerts, API authentication, and verifying the Strands and Bedrock integration.
