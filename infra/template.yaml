@@ -95,6 +95,19 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref Api, Path: /escalations, Method: GET }
 
+  TriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ../backend/
+      Handler: src.handlers.trigger.handler
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref EldersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref EscalationsTable }
+      Events:
+        Trigger:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /trigger, Method: POST }
+
 Outputs:
   ApiUrl:
     Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.amazonaws.com'
