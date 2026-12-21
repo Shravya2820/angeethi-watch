@@ -1,26 +1,40 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+html { color-scheme: light; scroll-behavior: smooth; }
+html.dark { color-scheme: dark; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(40px, -50px) scale(1.12); }
+}
+@keyframes shimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+@keyframes ring {
+  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+  100% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+}
+@keyframes toast {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.anim-rise  { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-toast { animation: toast 0.3s ease-out both; }
+.blob       { animation: drift 20s ease-in-out infinite; }
+.pulse-ring { animation: ring 1.9s ease-out infinite; }
+.skeleton {
+  background: linear-gradient(90deg, rgba(148,163,184,.12) 25%, rgba(148,163,184,.3) 50%, rgba(148,163,184,.12) 75%);
+  background-size: 1200px 100%;
+  animation: shimmer 1.5s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-toast, .blob, .pulse-ring, .skeleton { animation: none; }
 }
