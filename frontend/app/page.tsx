@@ -1,11 +1,14 @@
 ﻿"use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { HomeHero, Logo } from "./art";
 import { DICT } from "./i18n";
 import { btn, call, emergencyApproved, glass, needsAttention, POLICY_ORDER } from "./lib";
 import type { Escalation, Lang, Tab } from "./lib";
+import Coord from "./coord";
+import { CO } from "./coord-i18n";
 import { Avatar, EscalationCard } from "./parts";
+import { DEMO_KEY, demoCases } from "./roster";
 import Story from "./story";
 
 type Filter = "all" | "pending" | "approved" | "emergency";
@@ -21,8 +24,11 @@ export default function Home() {
   const [toast, setToast] = useState("");
   const [checkedIn, setCheckedIn] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
+  const [demo, setDemo] = useState(true);
+  const [now, setNow] = useState<Date | null>(null);
 
   const t = DICT[lang];
+  const co = CO[lang];
 
   useEffect(() => {
     try {
@@ -30,6 +36,14 @@ export default function Home() {
       if (l === "hi" || l === "en") setLang(l);
       const th = localStorage.getItem("aw-theme");
       if (th) setDark(th === "dark");
+    } catch {}
+  }, []);
+  useEffect(() => {
+    setNow(new Date()); // read the clock after mount, not during prerender
+  }, []);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(DEMO_KEY) === "off") setDemo(false);
     } catch {}
   }, []);
   useEffect(() => {
@@ -80,6 +94,9 @@ export default function Home() {
     setBusy("checkin");
     try {
       await call("/checkin", { elder_id: "ramesh" });
+      try {
+        localStorage.setItem("aw-checkin", new Date().toISOString());
+      } catch {}
       setCheckedIn(true);
       setToast(t.tCheckin);
     } catch (e) {
@@ -89,7 +106,19 @@ export default function Home() {
     }
   }
 
+  function toggleDemo() {
+    const next = !demo;
+    setDemo(next);
+    try {
+      localStorage.setItem(DEMO_KEY, next ? "on" : "off");
+    } catch {}
+  }
+
   async function approve(id: string, emergency: boolean) {
+    if (id.startsWith("demo-")) {
+      setToast(co.demoCase);
+      return;
+    }
     setBusy(id);
     try {
       await call("/approve", { escalation_id: id, approve_emergency: emergency });
@@ -102,11 +131,11 @@ export default function Home() {
     }
   }
 
-  const pending = items.filter(needsAttention);
-  const handled = items.filter((e) => !needsAttention(e));
   const allowN = items.reduce((n, e) => n + e.steps.filter((s) => s.allowed).length, 0);
   const denyN = items.reduce((n, e) => n + e.steps.filter((s) => !s.allowed).length, 0);
-  const filtered = items.filter((e) => {
+  const demoList = useMemo(() => (demo && now ? demoCases(now) : []), [demo, now]);
+  const historyAll = [...items, ...demoList].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const filtered = historyAll.filter((e) => {
     if (filter === "pending") return needsAttention(e);
     if (filter === "approved") return e.status === "APPROVED";
     if (filter === "emergency") return emergencyApproved(e);
@@ -235,7 +264,7 @@ export default function Home() {
                       { n: "Anil", r: t.neighbourRole, tone: "bg-sky-500" },
                       { n: "Meena", r: t.coordRole, tone: "bg-violet-500" },
                     ].map((c) => (
-                      <div key={c.n} className="flex items-center gap-3 rounded-2xl border border-white/30 bg-white/40 p-3 dark:border-white/10 dark:bg-white/4">
+                      <div key={c.n} className="flex items-center gap-3 rounded-2xl border border-white/30 bg-white/40 p-3 dark:border-white/10 dark:bg-white/[0.04]">
                         <Avatar name={c.n} tone={c.tone} />
                         <div className="flex-1">
                           <p className="font-medium">{c.n}</p>
@@ -304,61 +333,19 @@ export default function Home() {
 
           {/* ---------- COORDINATOR DESK ---------- */}
           {tab === "coord" && (
-            <section className="space-y-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-2xl font-bold">{t.coordTitle}</h2>
-                <button onClick={refresh} className={`${glass} px-3 py-1.5 text-xs font-semibold`}>
-                  ↻ {t.refresh}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { l: t.waitingLbl, v: pending.length, c: "text-amber-600 dark:text-amber-300" },
-                  { l: t.handledLbl, v: handled.length, c: "text-emerald-600 dark:text-emerald-300" },
-                  { l: t.totalLbl, v: items.length, c: "text-indigo-600 dark:text-indigo-300" },
-                ].map((s) => (
-                  <div key={s.l} className={`${glass} px-4 py-3`}>
-                    <p className={`text-2xl font-bold tabular-nums ${s.c}`}>{s.v}</p>
-                    <p className="text-xs opacity-65">{s.l}</p>
-                  </div>
-                ))}
-              </div>
-
-              {errorBlock}
-              {loading && loadingBlock}
-
-              {!loading && (
-                <>
-                  <div>
-                    <h3 className="mb-3 font-semibold">{t.attention}</h3>
-                    {pending.length === 0 ? (
-                      <div className={`${glass} p-8 text-center`}>
-                        <p className="text-4xl">☀️</p>
-                        <p className="mt-2 text-sm opacity-70">{t.noAttention}</p>
-                      </div>
-                    ) : (
-                      <div className="grid items-start gap-4 lg:grid-cols-2">
-                        {pending.map((e) => (
-                          <EscalationCard key={e.escalation_id} e={e} t={t} busy={busy} onApprove={approve} />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {handled.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 font-semibold">{t.recent}</h3>
-                      <div className="grid items-start gap-4 lg:grid-cols-2">
-                        {handled.slice(0, 4).map((e) => (
-                          <EscalationCard key={e.escalation_id} e={e} t={t} busy={busy} onApprove={approve} collapsible defaultOpen={false} />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
+            <Coord
+              items={items}
+              t={t}
+              lang={lang}
+              loading={loading}
+              busy={busy}
+              onApprove={approve}
+              onRefresh={refresh}
+              demo={demo}
+              onToggleDemo={toggleDemo}
+              errorBlock={errorBlock}
+              loadingBlock={loadingBlock}
+            />
           )}
 
           {/* ---------- HISTORY ---------- */}
@@ -411,6 +398,7 @@ export default function Home() {
                 ))}
               </div>
 
+              {demoList.length > 0 && <p className="text-xs opacity-65">{co.histNote}</p>}
               {errorBlock}
               {loading && loadingBlock}
               {!loading && !error && filtered.length === 0 && (
@@ -420,9 +408,18 @@ export default function Home() {
                 </div>
               )}
               <div className="grid items-start gap-4 lg:grid-cols-2">
-                {filtered.map((e) => (
-                  <EscalationCard key={e.escalation_id} e={e} t={t} busy={busy} onApprove={approve} collapsible defaultOpen={false} />
-                ))}
+                {filtered.map((e) =>
+                  e.escalation_id.startsWith("demo-") ? (
+                    <div key={e.escalation_id} className="relative pt-2">
+                      <span className="absolute left-4 top-0 z-10 rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold text-white shadow">
+                        {co.demoBadge}
+                      </span>
+                      <EscalationCard e={e} t={t} busy={busy} onApprove={approve} collapsible defaultOpen={false} />
+                    </div>
+                  ) : (
+                    <EscalationCard key={e.escalation_id} e={e} t={t} busy={busy} onApprove={approve} collapsible defaultOpen={false} />
+                  ),
+                )}
               </div>
             </section>
           )}
