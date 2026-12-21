@@ -1,41 +1,38 @@
 @import "tailwindcss";
+/* csslint ignore:start */
 @custom-variant dark (&:where(.dark, .dark *));
+/* csslint ignore:end */
 
 html { color-scheme: light; scroll-behavior: smooth; }
 html.dark { color-scheme: dark; }
 body { -webkit-tap-highlight-color: transparent; }
 
-@keyframes rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.98); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes pop {
-  0%   { opacity: 0; transform: scale(0.4); }
-  70%  { opacity: 1; transform: scale(1.12); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes drift {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50%      { transform: translate(40px, -50px) scale(1.12); }
-}
-@keyframes shimmer {
-  0%   { background-position: -600px 0; }
-  100% { background-position: 600px 0; }
-}
-@keyframes ring {
-  0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  100% { box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); }
-}
-@keyframes toast {
-  from { opacity: 0; transform: translate(-50%, 16px); }
-  to   { opacity: 1; transform: translate(-50%, 0); }
-}
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(0.4); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(40px, -50px) scale(1.12); } }
+@keyframes shimmer { 0% { background-position: -600px 0; } 100% { background-position: 600px 0; } }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); } 100% { box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); } }
+@keyframes toast { from { opacity: 0; transform: translate(-50%, 16px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes fallwin { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(62px); opacity: 0; } }
+@keyframes snowfall { from { transform: translateY(-6px); } to { transform: translateY(170px); } }
+@keyframes shiver { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-1.4px); } 75% { transform: translateX(1.4px); } }
+@keyframes smoke { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 0.75; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes ember { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes buzz { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-2deg); } 40% { transform: rotate(2deg); } 60% { transform: rotate(-1.5deg); } 80% { transform: rotate(1.5deg); } }
+@keyframes clockspin { to { transform: rotate(360deg); } }
 
-.anim-rise  { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.anim-pop   { animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
+.anim-rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-pop { animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 .anim-toast { animation: toast 0.3s ease-out both; }
-.blob       { animation: drift 20s ease-in-out infinite; }
+.blob { animation: drift 20s ease-in-out infinite; }
 .pulse-ring { animation: ring 1.9s ease-out infinite; }
+.flake { animation: fallwin 3.2s linear infinite; }
+.snowhero { animation: snowfall 5s linear infinite; }
+.shiver { animation: shiver 0.35s ease-in-out infinite; }
+.smoke { animation: smoke 3s ease-out infinite; }
+.ember { animation: ember 1.4s ease-in-out infinite; }
+.buzz { animation: buzz 0.7s ease-in-out 3; }
+.clockhand { transform-origin: 16px 16px; animation: clockspin 3s linear infinite; }
 .skeleton {
   background: linear-gradient(90deg, rgba(148,163,184,.12) 25%, rgba(148,163,184,.3) 50%, rgba(148,163,184,.12) 75%);
   background-size: 1200px 100%;
@@ -43,5 +40,6 @@ body { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-pop, .anim-toast, .blob, .pulse-ring, .skeleton { animation: none; }
+  .anim-rise, .anim-pop, .anim-toast, .blob, .pulse-ring, .flake, .snowhero,
+  .shiver, .smoke, .ember, .buzz, .clockhand, .skeleton { animation: none; }
 }
