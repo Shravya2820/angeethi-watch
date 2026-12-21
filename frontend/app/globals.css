@@ -3,10 +3,16 @@
 
 html { color-scheme: light; scroll-behavior: smooth; }
 html.dark { color-scheme: dark; }
+body { -webkit-tap-highlight-color: transparent; }
 
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
   to   { opacity: 1; transform: none; }
+}
+@keyframes pop {
+  0%   { opacity: 0; transform: scale(0.4); }
+  70%  { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes drift {
   0%, 100% { transform: translate(0, 0) scale(1); }
@@ -18,14 +24,15 @@ html.dark { color-scheme: dark; }
 }
 @keyframes ring {
   0%   { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-  100% { box-shadow: 0 0 0 16px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 28px rgba(16, 185, 129, 0); }
 }
 @keyframes toast {
   from { opacity: 0; transform: translate(-50%, 16px); }
   to   { opacity: 1; transform: translate(-50%, 0); }
 }
 
-.anim-rise  { animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-rise  { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.anim-pop   { animation: pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 .anim-toast { animation: toast 0.3s ease-out both; }
 .blob       { animation: drift 20s ease-in-out infinite; }
 .pulse-ring { animation: ring 1.9s ease-out infinite; }
@@ -36,5 +43,5 @@ html.dark { color-scheme: dark; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-toast, .blob, .pulse-ring, .skeleton { animation: none; }
+  .anim-rise, .anim-pop, .anim-toast, .blob, .pulse-ring, .skeleton { animation: none; }
 }
