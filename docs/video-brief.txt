@@ -25,7 +25,7 @@ LIMITS (say these honestly, do not hide them)
 - The cold-wave trigger is a flag in the event, not a live weather feed.
 - The Hindi message drafts come from a fixed stub plan.
 - A Strands Agents and Amazon Bedrock integration exists behind a feature flag but was not verified against live Bedrock. Do NOT present Strands or Bedrock as working.
-- Do NOT say the system is deployed or in production.
+- The backend is deployed to AWS in ap-south-1 (Lambda, API Gateway, DynamoDB, EventBridge, CloudWatch Logs). CloudWatch shows the Cedar ALLOW and DENY decisions. Do NOT say it is in production or that real messages are sent.
 - Do not invent metrics, costs, latencies or user numbers.
 
 LEARNINGS
