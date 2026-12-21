@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useState } from "react";
 
@@ -135,7 +135,7 @@ export default function Home() {
   const deniedCount = items.reduce((n, e) => n + e.steps.filter((s) => !s.allowed).length, 0);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-gradient-to-br from-sky-100 via-indigo-100 to-fuchsia-100 text-slate-900 dark:from-slate-950 dark:via-indigo-950 dark:to-slate-900 dark:text-slate-100">
+    <main className="relative min-h-screen overflow-hidden bg-linear-to-br from-sky-100 via-indigo-100 to-fuchsia-100 text-slate-900 dark:from-slate-950 dark:via-indigo-950 dark:to-slate-900 dark:text-slate-100">
       {/* animated background glow */}
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-0">
         <div className="blob absolute -left-24 top-10 h-96 w-96 rounded-full bg-indigo-400/30 blur-3xl dark:bg-indigo-500/25" />
@@ -153,7 +153,7 @@ export default function Home() {
         {/* header */}
         <header className="anim-rise mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="bg-gradient-to-r from-indigo-600 via-sky-600 to-fuchsia-600 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent dark:from-indigo-300 dark:via-sky-300 dark:to-fuchsia-300">
+            <h1 className="bg-linear-to-r from-indigo-600 via-sky-600 to-fuchsia-600 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent dark:from-indigo-300 dark:via-sky-300 dark:to-fuchsia-300">
               Angeethi Watch
             </h1>
             <p className="mt-1 max-w-xl text-sm opacity-75">
@@ -200,7 +200,7 @@ export default function Home() {
                 onClick={() =>
                   run("checkin", "/checkin", { elder_id: "ramesh" }, "Check-in recorded. Missed count reset.")
                 }
-                className={`${btn} pulse-ring w-full bg-gradient-to-r from-emerald-600 to-teal-500 py-5 text-2xl`}
+                className={`${btn} pulse-ring w-full bg-linear-to-r from-emerald-600 to-teal-500 py-5 text-2xl`}
               >
                 {busy === "checkin" ? "…" : "मैं ठीक हूँ"}
               </button>
@@ -228,7 +228,7 @@ export default function Home() {
                 onClick={() =>
                   run("trigger", "/trigger", { elder_id: "ramesh", quiet_hours: quiet }, "Escalation created. Cedar checked every step.")
                 }
-                className={`${btn} w-full bg-gradient-to-r from-indigo-600 to-violet-600 py-3.5`}
+                className={`${btn} w-full bg-linear-to-r from-indigo-600 to-violet-600 py-3.5`}
               >
                 {busy === "trigger" ? "Running…" : "Missed check-in + cold wave"}
               </button>
@@ -310,11 +310,11 @@ export default function Home() {
                   </div>
 
                   {/* timeline */}
-                  <ol className="relative space-y-3 pl-9 before:absolute before:bottom-4 before:left-[15px] before:top-4 before:w-px before:bg-gradient-to-b before:from-indigo-400/60 before:to-fuchsia-400/20">
+                  <ol className="relative space-y-3 pl-9 before:absolute before:bottom-4 before:left-[15px] before:top-4 before:w-px before:bg-linear-to-b before:from-indigo-400/60 before:to-fuchsia-400/20">
                     {e.steps.map((s) => (
                       <li
                         key={s.role}
-                        className="relative rounded-2xl border border-white/30 bg-white/40 p-3.5 transition hover:bg-white/60 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
+                        className="relative rounded-2xl border border-white/30 bg-white/40 p-3.5 transition hover:bg-white/60 dark:border-white/10 dark:bg-white/4 dark:hover:bg-white/8"
                       >
                         <span
                           className={`absolute -left-9 top-3 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white shadow-lg ${
@@ -371,7 +371,7 @@ export default function Home() {
                             "Approved. Allowed steps logged as dry-run deliveries."
                           )
                         }
-                        className={`${btn} bg-gradient-to-r from-emerald-600 to-teal-500 px-5 py-2.5 text-sm`}
+                        className={`${btn} bg-linear-to-r from-emerald-600 to-teal-500 px-5 py-2.5 text-sm`}
                       >
                         {busy === e.escalation_id ? "Approving…" : "Approve allowed steps"}
                       </button>
@@ -388,7 +388,7 @@ export default function Home() {
                             "Emergency approved. Cedar re-checked and allowed it."
                           )
                         }
-                        className={`${btn} bg-gradient-to-r from-rose-600 to-orange-500 px-5 py-2.5 text-sm`}
+                        className={`${btn} bg-linear-to-r from-rose-600 to-orange-500 px-5 py-2.5 text-sm`}
                       >
                         {busy === e.escalation_id ? "Approving…" : "Coordinator approves emergency call"}
                       </button>
